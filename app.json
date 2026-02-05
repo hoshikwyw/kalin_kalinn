@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Kalin kalinnn",
+    "slug": "kalin-kalinnn",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kalin-kalinnn",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#fff" } },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": true }
+  }
+}
