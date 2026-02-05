@@ -3,10 +3,13 @@ import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { AppButton } from '@/components/AppButton';
 import { AppInput } from '@/components/AppInput';
+import { Screen } from '@/components/Screen';
+import { GlassCard } from '@/components/GlassCard';
 import { KeyboardAvoidingScreen } from '@/components/KeyboardAvoidingScreen';
 import { useToast } from '@/hooks/useToast';
 import { supabase } from '@/lib/supabase';
 import { isSupabaseConfigured } from '@/lib/supabaseConfig';
+import { theme } from '@/theme/theme';
 
 function validateEmail(email: string): string | null {
   if (!email.trim()) return 'Email is required';
@@ -46,11 +49,21 @@ export default function LoginScreen() {
     if (e || p) return;
 
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const normalizedEmail = email.trim().toLowerCase();
+    const passwordStr = typeof password === 'string' ? password : String(password);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password: passwordStr,
+    });
     setLoading(false);
 
     if (error) {
-      showToast({ type: 'error', title: 'Login failed', message: error.message });
+      console.log('LOGIN ERROR:', error.status, error.message);
+      showToast({
+        type: 'error',
+        title: 'Login failed',
+        message: error.message || 'Login failed',
+      });
       return;
     }
     showToast({ type: 'success', message: 'Welcome back!' });
@@ -58,58 +71,55 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingScreen>
-      <Text style={styles.title}>Log in</Text>
-      <Text style={styles.subtitle}>Sign in to your account</Text>
-
-      <AppInput
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        placeholder="email@example.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="next"
-        onSubmitEditing={() => passwordRef.current?.focus()}
-        error={emailError ?? undefined}
-      />
-      <AppInput
-        ref={passwordRef}
-        label="Password"
-        value={password}
-        onChangeText={setPassword}
-        placeholder="••••••••"
-        secureTextEntry
-        autoCapitalize="none"
-        returnKeyType="done"
-        onSubmitEditing={handleLogin}
-        error={passwordError ?? undefined}
-      />
-
-      <AppButton
-        title="Log in"
-        onPress={handleLogin}
-        loading={loading}
-        disabled={loading}
-        style={styles.button}
-      />
-
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Don't have an account? </Text>
-        <Link href="/(auth)/signup" asChild>
-          <Text style={styles.link}>Sign up</Text>
-        </Link>
-      </View>
-    </KeyboardAvoidingScreen>
+    <Screen title="Log in" subtitle="Sign in to your account" showNav={false}>
+      <KeyboardAvoidingScreen>
+        <GlassCard>
+          <AppInput
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            placeholder="email@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            error={emailError ?? undefined}
+          />
+          <AppInput
+            ref={passwordRef}
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            secureTextEntry
+            autoCapitalize="none"
+            returnKeyType="done"
+            onSubmitEditing={handleLogin}
+            error={passwordError ?? undefined}
+          />
+          <AppButton
+            title="Log in"
+            onPress={handleLogin}
+            loading={loading}
+            disabled={loading}
+            style={styles.button}
+          />
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Don't have an account? </Text>
+            <Link href="/(auth)/signup" asChild>
+              <Text style={styles.link}>Sign up</Text>
+            </Link>
+          </View>
+        </GlassCard>
+      </KeyboardAvoidingScreen>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '700', color: '#333', marginBottom: 8 },
-  subtitle: { fontSize: 15, color: '#666', marginBottom: 28 },
-  button: { marginTop: 12, marginBottom: 32 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  footerText: { fontSize: 15, color: '#666' },
-  link: { fontSize: 15, fontWeight: '600', color: '#333' },
+  button: { marginTop: theme.spacing.sm, marginBottom: theme.spacing.lg },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.lg },
+  footerText: { ...theme.typography.subtitle },
+  link: { ...theme.typography.subtitle, fontWeight: '600' },
 });

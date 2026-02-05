@@ -28,7 +28,6 @@ export function KeyboardAvoidingScreen({
       <KeyboardAvoidingView
         style={[
           styles.flex,
-          styles.safeBg,
           { paddingTop: insets.top, paddingBottom: insets.bottom },
         ]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -53,8 +52,7 @@ export function KeyboardAvoidingScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  safeBg: { backgroundColor: '#fff' },
-  scroll: { flexGrow: 1, paddingTop: 32 },
+  scroll: { flexGrow: 1, paddingTop: 24 },
   content: {
     maxWidth: MAX_WIDTH,
     width: '100%',

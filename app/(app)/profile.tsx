@@ -3,12 +3,16 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator 
 import { useRouter } from 'expo-router';
 import { AppButton } from '@/components/AppButton';
 import { AppInput } from '@/components/AppInput';
+import { Screen } from '@/components/Screen';
+import { GlassCard } from '@/components/GlassCard';
 import { KeyboardAvoidingScreen } from '@/components/KeyboardAvoidingScreen';
 import { useToast } from '@/hooks/useToast';
 import { supabase } from '@/lib/supabase';
 import { isSupabaseConfigured } from '@/lib/supabaseConfig';
 import { normalizeUsername, validateUsername, getUsernameHelper } from '@/lib/username';
 import { checkUsernameAvailability } from '@/lib/checkUsername';
+import { theme } from '@/theme/theme';
+import { colors } from '@/theme/colors';
 
 function validateNonEmpty(value: string, label: string): string | null {
   if (!value.trim()) return `${label} is required`;
@@ -83,7 +87,7 @@ export default function ProfileScreen() {
       showToast({
         type: 'error',
         title: 'Username check not set up',
-        message: 'Run the SQL in README (username_available function) in Supabase SQL Editor, then reload schema or wait a moment.',
+        message: 'Run the SQL in README (is_username_available function) in Supabase SQL Editor.',
       });
     } else {
       showToast({ type: 'error', message: 'Could not check availability' });
@@ -105,108 +109,126 @@ export default function ProfileScreen() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       setSaving(false);
+      showToast({ type: 'error', message: 'Session expired. Please log in again.' });
       return;
     }
 
-    const { error } = await supabase
+    const payload = {
+      username: normalizedUsername,
+      display_name: displayName.trim(),
+    };
+    console.log('PROFILE SAVE:', { userId: user.id, payload });
+
+    const { data: updated, error } = await supabase
       .from('profiles')
-      .update({
-        username: normalizedUsername,
-        display_name: displayName.trim(),
-      })
-      .eq('id', user.id);
+      .update(payload)
+      .eq('id', user.id)
+      .select('id, username, display_name')
+      .single();
 
     setSaving(false);
 
     if (error) {
+      console.log('PROFILE SAVE ERROR:', error.code, error.message);
       if (error.code === '23505') {
         setUsernameError('Username is already taken.');
         showToast({ type: 'error', message: 'Username is already taken.' });
       } else {
-        showToast({ type: 'error', message: error.message });
+        showToast({ type: 'error', message: error.message || 'Could not update profile' });
       }
       return;
     }
 
-    setInitialUsername(normalizedUsername);
+    if (!updated) {
+      showToast({ type: 'error', message: 'Could not update profile. Try again.' });
+      return;
+    }
+
+    setInitialUsername(updated.username ?? normalizedUsername);
     showToast({ type: 'success', message: 'Profile updated' });
     router.back();
   }
 
+  function handleCancel() {
+    router.replace('/(app)/home');
+  }
+
   if (loading) {
     return (
-      <KeyboardAvoidingScreen contentContainerStyle={styles.centeredContent}>
-        <Text style={styles.loadingText}>Loading…</Text>
-      </KeyboardAvoidingScreen>
+      <Screen showNav={true} contentPadding={false}>
+        <View style={styles.centered}>
+          <Text style={styles.loadingText}>Loading…</Text>
+        </View>
+      </Screen>
     );
   }
 
   return (
-    <KeyboardAvoidingScreen>
-      <Text style={styles.title}>Edit profile</Text>
-      <Text style={styles.subtitle}>Update your username and display name</Text>
-
-      <AppInput
-        label="Username"
-        value={username}
-        onChangeText={handleUsernameChange}
-        placeholder="3–20 characters, letters, numbers, underscore"
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="next"
-        onSubmitEditing={() => displayNameRef.current?.focus()}
-        error={usernameError ?? undefined}
-        helperText={usernameHelper}
-        rightElement={
-          <TouchableOpacity
-            onPress={handleCheckAvailability}
-            disabled={checkingUsername || !normalizedUsername || normalizedUsername.length < 3}
-            style={styles.checkButton}
-          >
-            {checkingUsername ? (
-              <ActivityIndicator size="small" color="#333" />
-            ) : (
-              <Text style={styles.checkButtonText}>Check</Text>
-            )}
-          </TouchableOpacity>
-        }
-      />
-      <AppInput
-        ref={displayNameRef}
-        label="Display name"
-        value={displayName}
-        onChangeText={setDisplayName}
-        placeholder="Your name"
-        returnKeyType="done"
-        onSubmitEditing={handleSave}
-        error={displayNameError ?? undefined}
-      />
-
-      <AppButton
-        title="Save"
-        onPress={handleSave}
-        loading={saving}
-        disabled={saving}
-        style={styles.button}
-      />
-      <AppButton title="Back" onPress={() => router.back()} variant="secondary" />
-    </KeyboardAvoidingScreen>
+    <Screen title="Edit profile" subtitle="Update your username and display name" showNav={true}>
+      <KeyboardAvoidingScreen>
+        <GlassCard>
+          <AppInput
+            label="Username"
+            value={username}
+            onChangeText={handleUsernameChange}
+            placeholder="3–20 characters, letters, numbers, underscore"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            onSubmitEditing={() => displayNameRef.current?.focus()}
+            error={usernameError ?? undefined}
+            helperText={usernameHelper}
+            rightElement={
+              <TouchableOpacity
+                onPress={handleCheckAvailability}
+                disabled={checkingUsername || !normalizedUsername || normalizedUsername.length < 3}
+                style={styles.checkButton}
+              >
+                {checkingUsername ? (
+                  <ActivityIndicator size="small" color={colors.text.primary} />
+                ) : (
+                  <Text style={styles.checkButtonText}>Check</Text>
+                )}
+              </TouchableOpacity>
+            }
+          />
+          <AppInput
+            ref={displayNameRef}
+            label="Display name"
+            value={displayName}
+            onChangeText={setDisplayName}
+            placeholder="Your name"
+            returnKeyType="done"
+            onSubmitEditing={handleSave}
+            error={displayNameError ?? undefined}
+          />
+          <AppButton
+            title="Save"
+            onPress={handleSave}
+            loading={saving}
+            disabled={saving}
+            style={styles.button}
+          />
+          <AppButton title="Cancel" onPress={handleCancel} variant="secondary" />
+        </GlassCard>
+      </KeyboardAvoidingScreen>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  centeredContent: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { fontSize: 16, color: '#666' },
-  title: { fontSize: 28, fontWeight: '700', color: '#333', marginBottom: 8 },
-  subtitle: { fontSize: 15, color: '#666', marginBottom: 28 },
-  button: { marginTop: 12, marginBottom: 12 },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  loadingText: { ...theme.typography.body, color: colors.text.secondary },
+  button: { marginTop: theme.spacing.xs, marginBottom: theme.spacing.sm },
   checkButton: {
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.spacing.sm,
     paddingVertical: 10,
     minHeight: 48,
     justifyContent: 'center',
-    borderRadius: 8,
-    backgroundColor: '#eee',
+    borderRadius: theme.radius.md,
+    backgroundColor: colors.glass.overlay,
+    borderWidth: 1,
+    borderColor: colors.glass.border,
   },
-  checkButtonText: { fontSize: 14, fontWeight: '600', color: '#333' },
+  checkButtonText: { fontSize: 14, fontWeight: '600', color: colors.text.primary },
 });

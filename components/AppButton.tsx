@@ -7,6 +7,8 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { colors } from '@/theme/colors';
+import { theme } from '@/theme/theme';
 
 type AppButtonProps = {
   title: string;
@@ -38,10 +40,10 @@ export function AppButton({
       ]}
       onPress={onPress}
       disabled={isDisabled}
-      activeOpacity={0.8}
+      activeOpacity={0.85}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#fff' : '#333'} />
+        <ActivityIndicator color={variant === 'primary' ? colors.text.onAccent : colors.text.primary} size="small" />
       ) : (
         <Text
           style={[
@@ -59,26 +61,29 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#333',
+    backgroundColor: colors.brown.main,
     paddingVertical: 14,
     paddingHorizontal: 24,
-    borderRadius: 8,
+    borderRadius: theme.radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 50,
+    ...theme.shadow.soft,
   },
   buttonSecondary: {
-    backgroundColor: '#eee',
+    backgroundColor: colors.glass.overlay,
+    borderWidth: 1,
+    borderColor: colors.glass.border,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   text: {
-    color: '#fff',
+    color: colors.text.onAccent,
     fontSize: 16,
     fontWeight: '600',
   },
   textSecondary: {
-    color: '#333',
+    color: colors.text.primary,
   },
 });

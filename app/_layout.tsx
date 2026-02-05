@@ -47,7 +47,7 @@ export default function RootLayout() {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#333" />
+        <ActivityIndicator size="large" color="#5C4A3A" />
         <StatusBar style="dark" />
       </View>
     );
@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#F5F0E6',
   },
 });

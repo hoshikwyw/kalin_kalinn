@@ -7,6 +7,8 @@ import {
   TextInputProps,
   ViewStyle,
 } from 'react-native';
+import { colors } from '@/theme/colors';
+import { theme } from '@/theme/theme';
 
 type AppInputProps = TextInputProps & {
   label?: string;
@@ -43,7 +45,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(function AppInput(
             showError ? styles.inputError : null,
             style,
           ]}
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.text.muted}
           {...props}
         />
         {rightElement ? <View style={styles.rightElement}>{rightElement}</View> : null}
@@ -56,47 +58,45 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(function AppInput(
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
+    marginBottom: theme.spacing.lg,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 6,
+    ...theme.typography.label,
+    marginBottom: theme.spacing.xs,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: theme.spacing.xs,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    borderColor: colors.glass.border,
+    borderRadius: theme.radius.md,
     paddingVertical: 12,
     paddingHorizontal: 14,
     fontSize: 16,
-    color: '#333',
+    color: colors.text.primary,
+    backgroundColor: colors.glass.overlay,
     minHeight: 48,
   },
   inputWithRight: {
     flex: 1,
   },
   inputError: {
-    borderColor: '#c00',
+    borderColor: colors.status.error,
   },
   rightElement: {
     minWidth: 0,
   },
   errorText: {
-    fontSize: 12,
-    color: '#c00',
-    marginTop: 4,
+    ...theme.typography.caption,
+    color: colors.status.error,
+    marginTop: theme.spacing.xs,
   },
   helperText: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 4,
+    ...theme.typography.caption,
+    marginTop: theme.spacing.xs,
   },
 });

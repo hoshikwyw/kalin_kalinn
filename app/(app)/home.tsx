@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppButton } from '@/components/AppButton';
+import { Screen } from '@/components/Screen';
+import { GlassCard } from '@/components/GlassCard';
 import { supabase } from '@/lib/supabase';
+import { theme } from '@/theme/theme';
 
 type Profile = {
   id: string;
@@ -36,20 +38,19 @@ export default function HomeScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <Screen showNav={true} contentPadding={false}>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#333" />
+          <ActivityIndicator size="large" color={theme.colors.brown.main} />
         </View>
-      </SafeAreaView>
+      </Screen>
     );
   }
 
   const displayLabel = profile?.display_name?.trim() || profile?.username?.trim() || 'there';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.container}>
-        <Text style={styles.greeting}>Hello, {displayLabel}</Text>
+    <Screen title={`Hello, ${displayLabel}`} subtitle="Welcome back" showNav={true}>
+      <GlassCard>
         <AppButton
           title="Edit Profile"
           onPress={() => router.push('/(app)/profile')}
@@ -59,17 +60,15 @@ export default function HomeScreen() {
           title="Logout"
           onPress={handleLogout}
           loading={logoutLoading}
+          disabled={logoutLoading}
           variant="secondary"
         />
-      </View>
-    </SafeAreaView>
+      </GlassCard>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' },
-  container: { flex: 1, padding: 24, paddingTop: 48 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  greeting: { fontSize: 24, fontWeight: '600', color: '#333', marginBottom: 32 },
-  button: { marginBottom: 12 },
+  button: { marginBottom: theme.spacing.sm },
 });
